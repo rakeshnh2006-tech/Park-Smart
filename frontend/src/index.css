@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-500: #2563eb;
+  --color-brand-600: #1d4ed8;
+  --color-brand-700: #1e40af;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color: #0f172a;
+    background-color: #f8fafc;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+  }
+
+  #root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* Custom Leaflet live parking pins */
+.parksmart-pin-wrapper {
+  background: transparent;
+  border: none;
+}
+
+.parksmart-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  border: 2px solid #ffffff;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  position: relative;
+}
+
+.parksmart-pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 7px solid currentColor;
+}
+
+.parksmart-pin--high {
+  background-color: #059669;
+  color: #ffffff;
+}
+.parksmart-pin--high::after {
+  border-top-color: #059669;
+}
+
+.parksmart-pin--low {
+  background-color: #d97706;
+  color: #ffffff;
+}
+.parksmart-pin--low::after {
+  border-top-color: #d97706;
+}
+
+.parksmart-pin--full {
+  background-color: #e11d48;
+  color: #ffffff;
+}
+.parksmart-pin--full::after {
+  border-top-color: #e11d48;
+}
+
+.parksmart-pin--selected {
+  transform: scale(1.14);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.35), 0 10px 24px rgba(15, 23, 42, 0.32);
+  z-index: 1000;
+}
+
+@keyframes parksmartPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+.parksmart-pin--updated {
+  animation: parksmartPulse 1.1s ease-out 2;
+}
+
+.parksmart-user-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #2563eb;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.25);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+}
+.leaflet-popup-content {
+  margin: 12px 14px;
+}
