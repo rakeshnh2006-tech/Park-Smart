@@ -249,12 +249,12 @@ function LocationDetailPage() {
                 Live Location Map
               </p>
               <a
-                href={`https://www.openstreetmap.org/?mlat=${location.latitude}&mlon=${location.longitude}#map=16/${location.latitude}/${location.longitude}`}
+                href={`https://www.google.com/maps/dir/?api=1&destination=${location.latitude},${location.longitude}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs font-medium text-brand-600 hover:text-brand-700"
               >
-                Open in OpenStreetMap &rarr;
+                Get Directions &rarr;
               </a>
             </div>
             <ParkingMap
