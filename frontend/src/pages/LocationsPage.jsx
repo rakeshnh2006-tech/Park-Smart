@@ -62,14 +62,11 @@ function LocationsPage() {
     loadLocations();
   }, [loadLocations]);
 
-  // Live Socket.IO subscription updating cards + map pins immediately
+  // Live updates: Socket.IO in dev, smart HTTP polling on serverless hosts (Vercel)
   useEffect(() => {
     const socket = getSocket();
-    setSocketConnected(socket.connected);
 
-    const handleConnect = () => setSocketConnected(true);
-    const handleDisconnect = () => setSocketConnected(false);
-    const handleSlotUpdated = (payload) => {
+    const refreshQuietly = (locationId) => {
       const params = {};
       if (search.trim()) params.search = search.trim();
       if (city) params.city = city;
@@ -78,8 +75,8 @@ function LocationsPage() {
         .then((data) => {
           setLocations(data);
           setLastUpdatedAt(new Date());
-          if (payload?.locationId) {
-            setRecentlyUpdatedId(payload.locationId);
+          if (locationId) {
+            setRecentlyUpdatedId(locationId);
             if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current);
             pulseTimerRef.current = setTimeout(
               () => setRecentlyUpdatedId(null),
@@ -89,6 +86,21 @@ function LocationsPage() {
         })
         .catch(() => {});
     };
+
+    if (!socket) {
+      setSocketConnected(true);
+      const poll = setInterval(() => refreshQuietly(), 6000);
+      return () => {
+        clearInterval(poll);
+        if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current);
+      };
+    }
+
+    setSocketConnected(socket.connected);
+
+    const handleConnect = () => setSocketConnected(true);
+    const handleDisconnect = () => setSocketConnected(false);
+    const handleSlotUpdated = (payload) => refreshQuietly(payload?.locationId);
 
     socket.on('connect', handleConnect);
     socket.on('disconnect', handleDisconnect);

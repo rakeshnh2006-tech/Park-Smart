@@ -80,6 +80,12 @@ function AdminDashboardPage() {
 
   useEffect(() => {
     const socket = getSocket();
+    if (!socket) {
+      setSocketConnected(true);
+      const poll = setInterval(refreshAnalyticsOnly, 8000);
+      return () => clearInterval(poll);
+    }
+
     setSocketConnected(socket.connected);
 
     const handleConnect = () => setSocketConnected(true);

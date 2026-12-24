@@ -14,11 +14,18 @@ app.set('trust proxy', 1);
 // Basic security headers
 app.use(helmet());
 
-// Cross-Origin Resource Sharing
-app.use(
-  cors({
+// Cross-Origin Resource Sharing (allows configured origins + same-host Vercel previews)
+app.use((req, res, next) => {
+  const host = req.headers.host;
+  const corsMiddleware = cors({
     origin: (origin, callback) => {
       if (!origin || env.corsOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      if (host && (origin === `https://${host}` || origin === `http://${host}`)) {
+        return callback(null, true);
+      }
+      if (env.isVercel && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)) {
         return callback(null, true);
       }
       const corsError = new Error('Origin not allowed by CORS policy.');
@@ -28,8 +35,9 @@ app.use(
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
-  })
-);
+  });
+  return corsMiddleware(req, res, next);
+});
 
 // Request body parsing
 app.use(express.json({ limit: '10kb' }));

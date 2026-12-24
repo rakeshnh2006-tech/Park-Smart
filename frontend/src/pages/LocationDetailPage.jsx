@@ -68,9 +68,7 @@ function LocationDetailPage() {
 
   useEffect(() => {
     const socket = getSocket();
-    socket.emit('join:location', id);
-
-    const handleLocationSlotUpdate = () => {
+    const refreshQuietly = () => {
       getLocationById(id, {
         ...(statusFilter ? { status: statusFilter } : {}),
         ...(typeFilter ? { type: typeFilter } : {}),
@@ -79,10 +77,16 @@ function LocationDetailPage() {
         .catch(() => {});
     };
 
-    socket.on('location:slot_updated', handleLocationSlotUpdate);
+    if (!socket) {
+      const poll = setInterval(refreshQuietly, 6000);
+      return () => clearInterval(poll);
+    }
+
+    socket.emit('join:location', id);
+    socket.on('location:slot_updated', refreshQuietly);
     return () => {
       socket.emit('leave:location', id);
-      socket.off('location:slot_updated', handleLocationSlotUpdate);
+      socket.off('location:slot_updated', refreshQuietly);
     };
   }, [id, statusFilter, typeFilter]);
 

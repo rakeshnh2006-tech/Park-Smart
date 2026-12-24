@@ -6,7 +6,7 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env'), quiet: true });
 
 const parseBoolean = (value, fallback = false) => {
   if (typeof value === 'undefined') return fallback;
-  return value.toLowerCase() === 'true';
+  return String(value).toLowerCase() === 'true';
 };
 
 const parsePort = (value, fallback) => {
@@ -27,7 +27,9 @@ const isProduction = process.env.NODE_ENV === 'production';
 let jwtSecret = process.env.JWT_SECRET;
 if (!jwtSecret || jwtSecret === 'replace_with_a_strong_random_secret') {
   if (isProduction) {
-    throw new Error('JWT_SECRET must be set to a strong secret in production.');
+    throw new Error(
+      'JWT_SECRET must be set to a strong random secret in production environment variables.'
+    );
   }
   jwtSecret = crypto.randomBytes(48).toString('hex');
   console.warn(
@@ -35,9 +37,13 @@ if (!jwtSecret || jwtSecret === 'replace_with_a_strong_random_secret') {
   );
 }
 
+const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
+const inferredDialect = databaseUrl ? 'postgres' : 'sqlite';
+
 const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   isProduction,
+  isVercel: process.env.VERCEL === '1',
   port: parsePort(process.env.PORT, 5001),
   appName: process.env.APP_NAME || 'ParkSmart',
   apiVersion: process.env.API_VERSION || '1.0.0',
@@ -62,11 +68,13 @@ const env = {
     intervalMs: parsePort(process.env.SIMULATOR_INTERVAL_MS, 6000),
   },
   seed: {
-    autoSeedOnEmpty: parseBoolean(process.env.AUTO_SEED_ON_EMPTY, false),
+    autoSeedOnEmpty: parseBoolean(process.env.AUTO_SEED_ON_EMPTY, Boolean(process.env.VERCEL)),
     autoSeedDemoUsers: parseBoolean(process.env.AUTO_SEED_DEMO_USERS, false),
   },
   db: {
-    dialect: (process.env.DB_DIALECT || 'sqlite').toLowerCase(),
+    dialect: (process.env.DB_DIALECT || inferredDialect).toLowerCase(),
+    url: databaseUrl,
+    ssl: parseBoolean(process.env.DB_SSL, true),
     storage: process.env.DB_STORAGE || './data/parksmart.sqlite',
     host: process.env.DB_HOST,
     port: parsePort(process.env.DB_PORT, 3306),

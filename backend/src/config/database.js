@@ -8,6 +8,37 @@ const backendRoot = path.resolve(__dirname, '../..');
 const buildSequelizeInstance = () => {
   const loggingOption = env.db.logging ? (msg) => console.log(`[DB] ${msg}`) : false;
 
+  if (env.db.dialect === 'postgres' || env.db.dialect === 'postgresql') {
+    if (!env.db.url) {
+      throw new Error(
+        'DATABASE_URL (or POSTGRES_URL) must be set when using PostgreSQL.'
+      );
+    }
+
+    // Explicit require ensures serverless bundlers (e.g. Vercel NFT) include pg
+    const pg = require('pg');
+
+    return new Sequelize(env.db.url, {
+      dialect: 'postgres',
+      dialectModule: pg,
+      logging: loggingOption,
+      dialectOptions: env.db.ssl
+        ? {
+            ssl: {
+              require: true,
+              rejectUnauthorized: false,
+            },
+          }
+        : {},
+      pool: {
+        max: env.isVercel ? 2 : 10,
+        min: 0,
+        acquire: 30000,
+        idle: 10000,
+      },
+    });
+  }
+
   if (env.db.dialect === 'sqlite') {
     const storagePath = path.isAbsolute(env.db.storage)
       ? env.db.storage
@@ -50,7 +81,7 @@ const buildSequelizeInstance = () => {
   }
 
   throw new Error(
-    `Unsupported DB_DIALECT "${env.db.dialect}". Supported dialects: sqlite, mysql.`
+    `Unsupported DB_DIALECT "${env.db.dialect}". Supported dialects: postgres, sqlite, mysql.`
   );
 };
 
