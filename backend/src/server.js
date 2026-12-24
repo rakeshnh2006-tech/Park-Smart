@@ -4,8 +4,9 @@ const env = require('./config/env');
 const { initializeDatabase, sequelize } = require('./config/database');
 const { initSocket, getIO } = require('./services/socketService');
 const { startSimulator, stopSimulator } = require('./services/sensorSimulator');
+const { seedLocations, seedUsers } = require('./scripts/seed');
 // Ensure Sequelize models and associations are registered before sync
-require('./models');
+const { ParkingLocation } = require('./models');
 
 let server;
 
@@ -14,6 +15,15 @@ const startServer = async () => {
     await initializeDatabase();
     await sequelize.sync();
     console.log(`[DB] Connected and synchronized (${sequelize.getDialect()})`);
+
+    if (env.seed.autoSeedOnEmpty) {
+      const locationCount = await ParkingLocation.count();
+      if (locationCount === 0) {
+        console.log('[SEED] Database is empty; seeding initial parking locations...');
+        await seedLocations();
+        await seedUsers();
+      }
+    }
 
     server = http.createServer(app);
     initSocket(server);

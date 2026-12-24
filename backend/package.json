@@ -4,6 +4,9 @@
   "private": true,
   "description": "ParkSmart REST API backend (Express 5 + Sequelize)",
   "main": "src/server.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",

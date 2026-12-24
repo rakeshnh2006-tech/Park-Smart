@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: parksmart-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_NAME
+        value: ParkSmart
+      - key: API_VERSION
+        value: 1.0.0
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: CORS_ORIGIN
+        sync: false
+      - key: DB_DIALECT
+        value: sqlite
+      - key: DB_STORAGE
+        value: ./data/parksmart.sqlite
+      - key: AUTO_START_SIMULATOR
+        value: "true"
+      - key: SIMULATOR_INTERVAL_MS
+        value: "6000"
+      - key: AUTO_SEED_ON_EMPTY
+        value: "true"
+      - key: AUTO_SEED_DEMO_USERS
+        value: "false"

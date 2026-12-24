@@ -9,6 +9,7 @@ const errorHandler = require('./middleware/errorHandler');
 const app = express();
 
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 
 // Basic security headers
 app.use(helmet());
@@ -33,6 +34,16 @@ app.use(
 // Request body parsing
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
+
+// Root service info
+app.get('/', (req, res) => {
+  res.status(200).json({
+    application: env.appName,
+    status: 'ok',
+    apiVersion: env.apiVersion,
+    health: '/api/health',
+  });
+});
 
 // API routes
 app.use('/api', routes);

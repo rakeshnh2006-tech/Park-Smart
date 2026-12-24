@@ -2,12 +2,12 @@ const bcrypt = require('bcryptjs');
 const env = require('../config/env');
 const { sequelize, User, ParkingLocation, ParkingSlot } = require('../models');
 
-if (env.isProduction) {
-  console.error('[SEED] Refusing to run sample seed script in production.');
-  process.exit(1);
-}
+const seedUsers = async ({ allowProduction = false } = {}) => {
+  if (env.isProduction && !allowProduction && !env.seed.autoSeedDemoUsers) {
+    console.log('[SEED] Skipping default demo user seeding in production.');
+    return;
+  }
 
-const seedUsers = async () => {
   const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'admin@parksmart.local').toLowerCase();
   const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'Admin@123';
   const driverEmail = (process.env.SEED_DRIVER_EMAIL || 'driver@parksmart.local').toLowerCase();
@@ -248,10 +248,18 @@ const seedLocations = async () => {
 };
 
 const run = async () => {
+  const allowProduction = process.argv.includes('--allow-production');
+  if (env.isProduction && !allowProduction) {
+    console.error(
+      '[SEED] Refusing to run seed script in production without --allow-production.'
+    );
+    process.exit(1);
+  }
+
   try {
     await sequelize.authenticate();
     await sequelize.sync();
-    await seedUsers();
+    await seedUsers({ allowProduction });
     await seedLocations();
     console.log('[SEED] Completed successfully.');
   } catch (error) {
@@ -262,4 +270,11 @@ const run = async () => {
   }
 };
 
-run();
+if (require.main === module) {
+  run();
+}
+
+module.exports = {
+  seedUsers,
+  seedLocations,
+};

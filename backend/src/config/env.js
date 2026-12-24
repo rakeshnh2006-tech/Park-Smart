@@ -18,7 +18,7 @@ const parseOrigins = (value) => {
   if (!value) return ['http://localhost:5173'];
   return value
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 };
 
@@ -60,6 +60,10 @@ const env = {
   simulator: {
     autoStart: parseBoolean(process.env.AUTO_START_SIMULATOR, false),
     intervalMs: parsePort(process.env.SIMULATOR_INTERVAL_MS, 6000),
+  },
+  seed: {
+    autoSeedOnEmpty: parseBoolean(process.env.AUTO_SEED_ON_EMPTY, false),
+    autoSeedDemoUsers: parseBoolean(process.env.AUTO_SEED_DEMO_USERS, false),
   },
   db: {
     dialect: (process.env.DB_DIALECT || 'sqlite').toLowerCase(),
