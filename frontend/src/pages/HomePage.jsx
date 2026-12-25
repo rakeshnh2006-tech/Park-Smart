@@ -35,7 +35,7 @@ function HomePage() {
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
           ParkSmart is a software-only Smart Parking Management System. Explore
-          seeded parking locations, check real-time slot status from the SQLite
+          seeded parking locations, check real-time slot status from the live
           database, and sign in to manage locations and bays as an administrator.
         </p>
 

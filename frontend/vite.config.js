@@ -4,6 +4,9 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    target: ['es2020', 'safari15'],
+  },
   server: {
     port: 5173,
     strictPort: false,

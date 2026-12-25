@@ -8,7 +8,7 @@ const TOKEN_STORAGE_KEY = 'parksmart_token';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 10000,
+  timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -23,7 +23,23 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const contentType = String(response.headers?.['content-type'] || '').toLowerCase();
+    const isHtmlString =
+      typeof response.data === 'string' &&
+      /^\s*<!doctype html|^\s*<html/i.test(response.data);
+
+    if (contentType.includes('text/html') || isHtmlString) {
+      return Promise.reject({
+        message:
+          'API returned HTML instead of JSON. On Vercel, leave Root Directory empty (repo root) so /api/* routes to the serverless backend, then redeploy.',
+        status: 502,
+        data: null,
+      });
+    }
+
+    return response;
+  },
   (error) => {
     const status = error.response?.status ?? null;
     const message =

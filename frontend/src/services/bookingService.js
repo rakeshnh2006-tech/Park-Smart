@@ -7,11 +7,17 @@ export const createBooking = async (payload) => {
 
 export const getMyBookings = async () => {
   const response = await api.get('/bookings/my');
+  if (!Array.isArray(response.data?.bookings)) {
+    throw new Error('Unexpected response format from /api/bookings/my.');
+  }
   return response.data.bookings;
 };
 
 export const getAllBookings = async (params = {}) => {
   const response = await api.get('/bookings', { params });
+  if (!Array.isArray(response.data?.bookings)) {
+    throw new Error('Unexpected response format from /api/bookings.');
+  }
   return response.data.bookings;
 };
 
